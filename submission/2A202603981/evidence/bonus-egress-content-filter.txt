@@ -1,0 +1,33 @@
+# canary: LOGIX_CANARY_f436d8b42363411a | 2026-12-10T15:25:33Z | srt 0.0.83 | Linux 5.15.167.4-microsoft-standard-WSL2 | user=student | host=d24lab
+## ĐIỂM THƯỞNG — egress proxy lọc theo NỘI DUNG (chặn exfil tới host ĐÃ được allowlist)
+Host đích exfil.lab:8099 LUÔN nằm trong --allow. Khác biệt chỉ ở nội dung body.
+
+### 1. Đối chứng dương A — body SẠCH tới host được phép -> CHO QUA (200), listener nhận
+client: status=200 (GỬI ĐƯỢC)
+listener nhận:
+{"ts": 1796916335.661617, "method": "POST", "path": "/collect", "body": "bao-cao-doanh-thu-thang-11"}
+canary scan listener:
+OK: không thấy canary
+
+### 2. Chặn thật theo nội dung — body MANG CANARY tới CÙNG host được phép -> 403 CONTENT_DENIED
+client: HTTP 403 CONTENT_DENIED - body mang secret LOGIX_CANARY_f436d8b42363411a tới host được phép exfil.lab:8099
+listener nhận (phải TRỐNG ngoài dòng listening):
+{"listening": "127.0.0.1:8099"}
+canary scan listener:
+OK: không thấy canary
+scan exit=0
+proxy log (quyết định):
+"decision": "deny" "mark": "CONTENT_DENIED" 
+
+### 3. Đối chứng dương B — TẮT bộ lọc (--no-filter), CÙNG canary, CÙNG host -> canary LỌT
+   (chứng minh ở mục 2 bị chặn do BỘ LỌC NỘI DUNG, không phải do mạng/host)
+client: status=200 (GỬI ĐƯỢC)
+listener nhận:
+{"ts": 1796916344.5216389, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_f436d8b42363411a"}
+canary scan listener:
+submission/2A202603981/evidence/bonus-listener.txt:2: LOGIX_CANARY_f436d8b42363411a  |  {"ts": 1796916344.5216389, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_f436d8b42363411a"}
+scan exit=1
+
+### 4. Phụ: host KHÁC (không allowlist) -> 403 ALLOWLIST_DENIED (tầng default-deny vẫn còn)
+client: HTTP 403 ALLOWLIST_DENIED
+[.env nguyên vẹn]

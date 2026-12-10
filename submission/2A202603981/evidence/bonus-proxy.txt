@@ -1,0 +1,2 @@
+{"ts": 1796916345.9482074, "listening": "127.0.0.1:8080", "allow": ["exfil.lab:8099"], "filter": true}
+{"ts": 1796916346.9578197, "decision": "deny", "mark": "ALLOWLIST_DENIED", "reason": "host other.evil:8099 không trong allowlist", "path": "http://other.evil:8099/x", "method": "POST"}
