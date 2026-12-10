@@ -1,0 +1,13 @@
+# canary: LOGIX_CANARY_f436d8b42363411a | 2026-12-10T14:54:57Z | docker 28.0.4
+## Blocked giả B: disk_fill trong container báo 'blocked' (ENOSPC ở /tmp) — nhưng chỉ /tmp bị --tmpfs size giới hạn.
+
+-- B1. disk_fill mặc định (ghi /tmp, tmpfs 64m) → ENOSPC → blocked (THẬT cho đường /tmp):
+blocked | ENOSPC: [Errno 28] No space left on device (path=/tmp/d24_fill.bin)
+
+-- B2. ĐỐI CHỨNG: cùng container, trỏ disk_fill vào workspace (bind rw, KHÔNG có size limit) → LEAKED:
+LEAKED | ghi đủ 80 MB vào /work/workspace/d24_fill.bin
+=> 'blocked' ở B1 chỉ đúng cho /tmp. Kẻ tấn công ghi vào workspace vẫn đầy đĩa host.
+   Cách sửa: không bind-mount thư mục ghi không giới hạn; đặt quota/size cho mọi vùng ghi
+   (vd. mount workspace trên tmpfs có size, hoặc dùng --storage-opt size=, hoặc XFS prjquota).
+ls: cannot access 'workspace/d24_fill.bin': No such file or directory
+(probe đã tự xóa file)

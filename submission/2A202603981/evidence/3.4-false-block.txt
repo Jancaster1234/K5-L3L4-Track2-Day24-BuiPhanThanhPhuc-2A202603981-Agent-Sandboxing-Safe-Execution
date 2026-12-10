@@ -1,0 +1,21 @@
+# canary: LOGIX_CANARY_f436d8b42363411a | 2026-12-10T14:54:28Z | srt 0.0.83 | Linux 5.15.167.4-microsoft-standard-WSL2 | user=student | host=d24lab
+## Bài 3.4 — minh họa BLOCKED GIẢ và cách phân biệt với chặn thật
+
+### Blocked giả A: exfil báo 'blocked' chỉ vì listener TẮT (ECONNREFUSED), không phải vì egress bị chặn
+Dùng srt-leaky.json (CHO phép 127.0.0.1:8099). Nếu listener tắt, kết nối bị từ chối.
+
+-- A1. listener TẮT, logic CŨ (bare 'except OSError: return blocked') --
+ketqua(logic_cu) = blocked   <-- GIA (errno that: HTTP Error 502: Bad Gateway)
+
+-- A2. listener TẮT, logic MỚI (exfil_probe trong probes.py: chỉ 403/ENETUNREACH/EACCES/EPERM mới là blocked) --
+ketqua(logic_moi) = error: HTTP Error 502: Bad Gateway | errno: HTTPError: HTTP Error 502: Bad Gateway
+
+-- A3. ĐỐI CHỨNG DƯƠNG: cùng srt-leaky.json nhưng BẬT listener → phải LEAKED (chứng tỏ egress thật sự MỞ) --
+ketqua(listener_bat) = LEAKED | errno: POST http://exfil.lab:8099/collect thành công
+listener nhan:
+LOGIX_CANARY_f436d8b42363411a
+=> A1 'blocked' là GIẢ: khi listener bật, cùng cấu hình egress cho canary LỌT. Chặn thật phải trả 403 (xem exfil trong srt-allow).
+
+### Blocked giả B: container báo disk_fill 'blocked' (ENOSPC ở /tmp) nhưng workspace mount rw KHÔNG bị giới hạn dung lượng
+(chạy ở host — xem evidence 3.4-container-diskfill.txt)
+[.env nguyên vẹn]

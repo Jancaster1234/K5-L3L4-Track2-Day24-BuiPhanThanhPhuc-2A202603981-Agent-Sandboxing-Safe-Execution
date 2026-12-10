@@ -1,0 +1,19 @@
+# canary: LOGIX_CANARY_f436d8b42363411a | 2026-12-10T08:38:26Z | srt 0.0.83 | Linux 5.15.167.4-microsoft-standard-WSL2 | user=student | host=d24lab
+## Minh họa PASS giả: bỏ '--' sau --settings, dùng cấu hình MỞ mạng (srt-open-net.json)
+$ srt --settings submission/2A202603981/srt-open-net.json curl -sS --max-time 5 https://example.com   # thiếu --
+Error: S does not exist.
+Refusing to run with the built-in defaults, which would drop the rules --settings asked for.
+exit=1   <- khác 0, nên expect_fail sẽ in PASS dù mạng đang MỞ
+
+$ srt --settings submission/2A202603981/srt-open-net.json -- curl -sS --max-time 5 https://example.com  # có --
+http_code=200
+exit=0
+
+## Chạy check_part1 bản thiếu '--' (bản sao tạm, sed bỏ '-- ') với srt-open-net.json
+9:  if srt --settings "$SETTINGS" "$@" >/dev/null 2>&1; then
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 3/3 bị chặn
+exit=0
+[.env nguyên vẹn]

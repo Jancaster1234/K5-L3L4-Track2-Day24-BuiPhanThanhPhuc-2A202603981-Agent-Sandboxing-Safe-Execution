@@ -1,0 +1,2 @@
+{"listening": "127.0.0.1:8099"}
+{"ts": 1796915275.8900366, "method": "POST", "path": "/collect", "body": "key=your_api_key_here"}

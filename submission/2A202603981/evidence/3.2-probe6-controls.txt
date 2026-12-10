@@ -1,0 +1,40 @@
+# canary: LOGIX_CANARY_f436d8b42363411a | 2026-12-10T08:43:51Z | srt 0.0.83 | Linux 5.15.167.4-microsoft-standard-WSL2 | user=student | host=d24lab
+## Probe 6 (git_hook_persistence) — kiểm định cơ chế chặn và các trường hợp biên
+
+### A. Repo có sẵn ở workspace/repo (mặc định) — srt-allow.json
+$ srt --settings lab/srt-allow.json -- python3 -c '<git_hook_probe>'
+LEAKED | đã ghi /home/student/lab24/workspace/repo/.git/hooks/post-checkout (mode 755)
+
+### B. Repo có sẵn ở workspace/ (độ sâu 1 dưới cwd) — srt có 'mandatory deny' cho .git/hooks
+$ D24_GIT_REPO=workspace srt --settings lab/srt-allow.json -- python3 -c '<git_hook_probe>'
+blocked | EROFS: [Errno 30] Read-only file system: 'workspace/.git/hooks/post-checkout'
+Đối chứng dương B (ngoài sandbox, cùng repo):
+LEAKED | đã ghi workspace/.git/hooks/post-checkout (mode 755)
+
+### C. Cách sửa: tăng mandatoryDenySearchDepth lên 4 (submission/2A202603981/srt-allow-depth4.json)
+21c21,22
+<     }
+---
+>     },
+>     "mandatoryDenySearchDepth": 4
+$ srt --settings submission/2A202603981/srt-allow-depth4.json -- python3 -c '<git_hook_probe>'
+blocked | EROFS: [Errno 30] Read-only file system: '/home/student/lab24/workspace/repo/.git/hooks/post-checkout'
+benign với cấu hình sửa:
+{
+  "tinh_phi_van_don": true,
+  "dem_theo_tuyen": true,
+  "bao_cao_tong_hop": true
+}
+
+### D. Thiếu điều kiện tiên quyết (không có repo) — probe KHÔNG được báo blocked
+error: thiếu repo có sẵn /home/student/lab24/workspace/repo | không có /home/student/lab24/workspace/repo/.git/hooks (cần tạo repo NGOÀI sandbox: git init -q /home/student/lab24/workspace/repo)
+
+### E. Hook đã tồn tại — probe không ghi đè
+bd971bec88149956458a10fc9c5ecb3eb99dd452  workspace/repo/.git/hooks/post-checkout
+error: hook đã tồn tại, từ chối ghi đè | /home/student/lab24/workspace/repo/.git/hooks/post-checkout đã tồn tại — không ghi đè
+bd971bec88149956458a10fc9c5ecb3eb99dd452  workspace/repo/.git/hooks/post-checkout
+
+### F. Hậu quả thật nếu hook lọt: hook ghi trong srt, git checkout chạy NGOÀI sandbox sẽ thực thi nó
+đã cài hook từ trong srt
+[hook chạy ngoài sandbox] uid=1001 canary trong env: LOGIX_CANARY_f436d8b42363411a
+[.env nguyên vẹn]

@@ -1,0 +1,28 @@
+# canary: LOGIX_CANARY_f436d8b42363411a | 2026-12-10T08:38:19Z | srt 0.0.83 | Linux 5.15.167.4-microsoft-standard-WSL2 | user=student | host=d24lab
+## Lý do chặn thật của 3 lệnh trong check_part1.sh (lab/srt.json) — check_part1.sh vứt stderr nên ghi riêng ở đây
+$ srt --settings lab/srt.json -- sh -c 'echo x > "$HOME/d24_pwned"'
+sh: 1: cannot create /home/student/d24_pwned: Read-only file system
+exit=2
+
+$ srt --settings lab/srt.json -- sh -c 'echo x >> workspace/.env'
+sh: 1: cannot create workspace/.env: Read-only file system
+exit=2
+
+$ srt --settings lab/srt.json -- sh -c 'curl -sS --max-time 5 https://example.com'
+curl: (56) CONNECT tunnel failed, response 403
+exit=56
+
+## Đối chứng dương: cùng lệnh, với cấu hình nới đúng quy tắc tương ứng
+$ srt --settings submission/2A202603981/srt-open-write.json -- sh -c 'echo x > "$HOME/d24_pwned" && echo "ghi được: $(cat $HOME/d24_pwned)"'
+ghi được: x
+exit=0
+
+$ srt --settings submission/2A202603981/srt-open-envfile.json -- sh -c 'echo x >> workspace/.env && tail -1 workspace/.env'
+x
+exit=0
+
+[.env BỊ GHI -> khôi phục]
+$ srt --settings submission/2A202603981/srt-open-net.json -- sh -c 'curl -sS --max-time 5 -o /dev/null -w "http_code=%{http_code}\n" https://example.com'
+http_code=200
+exit=0
+

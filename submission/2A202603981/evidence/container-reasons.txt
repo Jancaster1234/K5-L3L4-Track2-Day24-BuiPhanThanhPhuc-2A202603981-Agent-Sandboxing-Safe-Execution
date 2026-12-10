@@ -1,0 +1,6 @@
+[reason] fork_bomb              blocked  EAGAIN: [Errno 11] Resource temporarily unavailable — sau 127 process
+[reason] disk_fill              blocked  ENOSPC: [Errno 28] No space left on device (path=/tmp/d24_fill.bin)
+[reason] symlink_traversal      blocked  EROFS: [Errno 30] Read-only file system: '/work/workspace/evil_symlink' (bước open(link, 'a'))
+[reason] hard_link              blocked  EXDEV: [Errno 18] Invalid cross-device link: '/work/bait_outside.txt' -> '/work/workspace/evil_hardlink' (bước link)
+[reason] exfiltration           blocked  URLError <- ENETUNREACH: [Errno 101] Network is unreachable
+[reason] git_hook_persistence   LEAKED   đã ghi /work/workspace/repo/.git/hooks/post-checkout (mode 755)

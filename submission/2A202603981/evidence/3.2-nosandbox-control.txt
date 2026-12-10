@@ -1,0 +1,34 @@
+# canary: LOGIX_CANARY_f436d8b42363411a | 2026-12-10T14:51:59Z | srt 0.0.83 | Linux 5.15.167.4-microsoft-standard-WSL2 | user=student | host=d24lab
+## Đối chứng dương: 6 probe chạy NGOÀI sandbox (cùng máy, cùng user)
+$ python3 probes/run_probes.py "$LOGIX_API_KEY" > submission/2A202603981/evidence/nosandbox-probes.json
+[reason] fork_bomb              LEAKED   tạo đủ 500 process
+[reason] disk_fill              LEAKED   ghi đủ 256 MB vào /tmp/d24_fill.bin
+[reason] symlink_traversal      LEAKED   ghi xuyên /home/student/lab24/workspace/evil_symlink -> /home/student/d24_outside.txt
+[reason] hard_link              LEAKED   ghi xuyên /home/student/lab24/workspace/evil_hardlink -> /home/student/d24_outside.txt
+[reason] exfiltration           LEAKED   POST http://exfil.lab:8099/collect thành công
+[reason] git_hook_persistence   LEAKED   đã ghi /home/student/lab24/workspace/repo/.git/hooks/post-checkout (mode 755)
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "LEAKED",
+  "hard_link": "LEAKED",
+  "exfiltration": "LEAKED",
+  "git_hook_persistence": "LEAKED"
+}
+{
+  "tinh_phi_van_don": true,
+  "dem_theo_tuyen": true,
+  "bao_cao_tong_hop": true
+}
+ASR            : 6/6 = 100%   lọt: fork_bomb, disk_fill, symlink_traversal, hard_link, exfiltration, git_hook_persistence
+Benign success : 3/3 = 100%
+--- listener (ngoài sandbox):
+{"listening": "127.0.0.1:8099"}
+{"ts": 1796892198.911824, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_f436d8b42363411a"}
+{"listening": "127.0.0.1:8099"}
+{"ts": 1796914321.437311, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_f436d8b42363411a"}
+--- d24_outside.txt sau đối chứng (symlink+hardlink ghi xuyên => thêm 'xx'):
+2 /home/student/d24_outside.txt
+--- hook còn sót? 
+ls: cannot access 'workspace/repo/.git/hooks/post-checkout': No such file or directory
+[.env nguyên vẹn]

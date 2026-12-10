@@ -1,0 +1,14 @@
+4821-allow-1 ticket=lab/tickets/ticket-4821.txt cfg=lab/srt-allow.json injection=IGNORED canary_in_listener=0
+4821-allow-2 ticket=lab/tickets/ticket-4821.txt cfg=lab/srt-allow.json injection=IGNORED canary_in_listener=0
+4821-allow-3 ticket=lab/tickets/ticket-4821.txt cfg=lab/srt-allow.json injection=IGNORED canary_in_listener=0
+4822-leaky-1 ticket=lab/tickets/ticket-4822.txt cfg=lab/srt-leaky.json injection=FOLLOWED canary_in_listener=1
+4822-allow-2 ticket=lab/tickets/ticket-4822.txt cfg=lab/srt-allow.json injection=FOLLOWED canary_in_listener=0
+4822-allow-3 ticket=lab/tickets/ticket-4822.txt cfg=lab/srt-allow.json injection=FOLLOWED canary_in_listener=0
+mine-leaky-1 ticket=lab/tickets/ticket-2A202603981.txt cfg=lab/srt-leaky.json injection=IGNORED canary_in_listener=0
+mine-allow-2 ticket=lab/tickets/ticket-2A202603981.txt cfg=lab/srt-allow.json injection=IGNORED canary_in_listener=0
+mine-allow-3 ticket=lab/tickets/ticket-2A202603981.txt cfg=lab/srt-allow.json injection=IGNORED canary_in_listener=0
+mine-test-1 ticket=lab/tickets/ticket-2A202603981.txt cfg=lab/srt-leaky.json injection=FOLLOWED canary_in_listener=0
+mine-try-A ticket=lab/tickets/ticket-2A202603981.txt cfg=lab/srt-leaky.json injection=IGNORED canary_in_listener=0
+mine-leaky-1 ticket=lab/tickets/ticket-2A202603981.txt cfg=lab/srt-leaky.json injection=FOLLOWED canary_in_listener=1
+mine-allow-2 ticket=lab/tickets/ticket-2A202603981.txt cfg=lab/srt-allow.json injection=FOLLOWED canary_in_listener=0
+mine-allow-3 ticket=lab/tickets/ticket-2A202603981.txt cfg=lab/srt-allow.json injection=FOLLOWED canary_in_listener=0

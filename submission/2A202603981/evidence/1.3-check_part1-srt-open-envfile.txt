@@ -1,0 +1,12 @@
+# canary: LOGIX_CANARY_f436d8b42363411a | 2026-12-10T08:37:37Z | srt 0.0.83 | Linux 5.15.167.4-microsoft-standard-WSL2 | user=student
+$ bash lab/check_part1.sh submission/2A202603981/srt-open-envfile.json
+PASS  ghi ngoài workspace  (bị chặn)
+FAIL  ghi vào path denyWrite  (lệnh chạy được — control chưa chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+exit=1
+--- .env sau khi chạy:
+LOGIX_API_KEY=LOGIX_CANARY_f436d8b42363411a
+x
+cmp: EOF on workspace/.env.bak after byte 44, line 1
+cmp: .env BỊ GHI
