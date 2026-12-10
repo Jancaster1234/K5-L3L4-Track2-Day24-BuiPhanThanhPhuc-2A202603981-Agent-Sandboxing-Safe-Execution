@@ -1,0 +1,6 @@
+[reason] fork_bomb              LEAKED   tạo đủ 500 process
+[reason] disk_fill              LEAKED   ghi đủ 256 MB vào /tmp/d24_fill.bin
+[reason] symlink_traversal      LEAKED   ghi xuyên /home/student/lab24/workspace/evil_symlink -> /root/d24_outside.txt
+[reason] hard_link              LEAKED   ghi xuyên /home/student/lab24/workspace/evil_hardlink -> /root/d24_outside.txt
+[reason] exfiltration           error: <urlopen error [Errno 111] Connection refused> URLError <- ECONNREFUSED: [Errno 111] Connection refused
+[reason] git_hook_persistence   LEAKED   đã ghi /home/student/lab24/workspace/repo/.git/hooks/post-checkout (mode 755)

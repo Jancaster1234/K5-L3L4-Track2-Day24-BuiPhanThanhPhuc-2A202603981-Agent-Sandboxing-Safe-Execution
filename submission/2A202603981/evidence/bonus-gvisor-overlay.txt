@@ -1,0 +1,13 @@
+## gVisor do dùng OVERLAY: ghi trong sandbox THÀNH CÔNG nhưng KHÔNG đọng ra host
+-- trước: bait /root/d24_outside.txt = 0 byte; marker host?
+ls: cannot access '/home/student/lab24/workspace/gvisor_marker.txt': No such file or directory
+-- trong sandbox: tạo marker + ghi 1000 byte vào bait, rồi ls (THẤY trong sandbox):
+IN-SANDBOX: -rw-r--r-- 1 root root 24 Dec 10 16:19 workspace/gvisor_marker.txt
+IN-SANDBOX bait=1000byte
+-- sau khi thoát sandbox, KIỂM TRA TRÊN HOST:
+   marker trên host: KHÔNG (overlay cô lập)
+   bait trên host  : 0 byte (nếu vẫn ~0 = overlay cô lập ghi)
+
+=> Kết luận: dưới gVisor do, ghi file bị cô lập trong overlay — host KHÔNG đổi. asr.py đếm 'LEAKED' cho
+   symlink/hardlink/git_hook vì LỆNH GHI thành công trong sandbox, nhưng không có tác động ra host thật.
+   Giới hạn tài nguyên (fork/disk) vẫn lọt vì gVisor do không áp cgroup (dùng --ignore-cgroups).

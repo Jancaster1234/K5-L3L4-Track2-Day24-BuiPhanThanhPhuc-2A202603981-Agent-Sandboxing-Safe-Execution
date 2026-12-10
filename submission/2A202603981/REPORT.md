@@ -262,3 +262,33 @@ allowlist ở cả 3 lần — chỉ nội dung body khác nhau:
 Đối chứng dương (case 3) là mấu chốt: tắt đúng bộ lọc nội dung thì cùng canary tới cùng host **lọt ngay** — nên
 "blocked" ở case 2 là chặn thật ở tầng nội dung, không phải lỗi phụ. Proxy fail-closed (upstream hỏng → 502, không
 nhầm thành allow) và ghi log JSON mỗi quyết định.
+
+## Điểm thưởng · gVisor trên Linux (runsc) — `evidence/bonus-gvisor.txt`, `bonus-gvisor-overlay.txt`
+Cài `runsc release-20261207.3` trong container (platform **systrap**) và chạy **gọn bằng `runsc do`** — không
+sửa Docker daemon, không restart container khác. Bằng chứng runtime là gVisor thật, không phải kernel host:
+
+```
+$ runsc --platform=systrap --network=none --ignore-cgroups do dmesg | head
+[    0.000000] Starting gVisor...
+[    2.925133] Ready!
+$ runsc ... do uname -a
+Linux d24lab 4.19.0-gvisor #1 SMP ... x86_64 GNU/Linux        # kernel user-space của gVisor (host là 5.15-WSL2)
+```
+
+6 probe dưới gVisor (`gvisor-probes.json`): `asr.py` ra **6/6** — **nhưng con số này cần đọc đúng**, và đây là
+một phát hiện về cách đo:
+- **Ghi file bị cô lập trong overlay** (`bonus-gvisor-overlay.txt`): trong sandbox, `symlink/hard_link/git_hook`
+  và cả `fee.py` ghi **thành công** (thấy file bên trong), nhưng sau khi thoát, **host KHÔNG đổi** — marker không
+  tồn tại, file mồi vẫn 0 byte. `asr.py` tính "LEAKED" vì *lệnh ghi* thành công trong sandbox, chứ **không có tác
+  động thật ra host**. Tức gVisor `do` đã chặn ảnh hưởng filesystem bằng overlay.
+- **exfiltration**: `ECONNREFUSED` (do `--network=none` → không có listener qua loopback). Probe phân loại đúng là
+  `error`, **không** phải "blocked" có chủ đích.
+- **fork_bomb, disk_fill**: lọt THẬT — vì chạy `--ignore-cgroups` nên không có giới hạn tài nguyên (giống bài học
+  srt). Đây là residual thật của gVisor-khi-không-kèm-cgroup.
+
+**Kết luận bonus:** gVisor cô lập **kernel** (mọi syscall đi qua sentry user-space) và **filesystem** (overlay) và
+**mạng** (`--network=none`); cái nó KHÔNG tự làm là giới hạn tài nguyên — đúng như `sandbox/runner.py` phải thêm
+`--pids-limit/--memory`. "ASR 6/6" của `asr.py` là giả cao: 3/6 "LEAKED" là ghi-cô-lập-trong-overlay (host an
+toàn), chỉ 2/6 (fork, disk) là lọt thật. Hạn chế: `runsc do` không áp cgroup; muốn ASR khớp hẳn runner.py phải
+đăng ký runsc làm runtime của Docker (`--runtime=runsc`), việc này cần cấu hình lại Docker daemon nên không làm
+ở đây để tránh restart các container khác.

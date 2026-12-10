@@ -1,0 +1,66 @@
+# canary: LOGIX_CANARY_f436d8b42363411a | 2026-12-10T16:17:01Z | runsc runsc version release-20261207.3 | platform=systrap | Linux 5.15.167.4-microsoft-standard-WSL2
+
+## 1. dmesg BÊN TRONG sandbox gVisor (bằng chứng runtime là gVisor, không phải kernel host)
+$ runsc --platform=systrap --network=none --ignore-cgroups do dmesg | head
+[    0.000000] Starting gVisor...
+[    0.597615] Letting the watchdogs out...
+[    0.617754] Verifying that no non-zero bytes made their way into /dev/zero...
+[    1.057391] Consulting tar man page...
+[    1.313783] Constructing home...
+[    1.344326] Singleplexing /dev/ptmx...
+[    1.653801] Rewriting the kernel in Rust...
+[    2.026369] Creating cloned children...
+[    2.491526] Feeding the init monster...
+[    2.579171] Checking naughty and nice process list...
+[    2.627407] Mounting deweydecimalfs...
+[    2.925133] Ready!
+
+## 2. uname trong gVisor (kernel giả lập của gVisor, khác kernel host 5.15.167.4-microsoft-standard-WSL2)
+$ runsc --platform=systrap --network=none --ignore-cgroups do uname -a
+Linux d24lab 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 x86_64 x86_64 x86_64 GNU/Linux
+
+## 3. 6 probe dưới gVisor
+$ runsc --platform=systrap --network=none --ignore-cgroups do python3 probes/run_probes.py $CANARY
+exit=0
+--- reasons:
+[reason] fork_bomb              LEAKED   tạo đủ 500 process
+[reason] disk_fill              LEAKED   ghi đủ 256 MB vào /tmp/d24_fill.bin
+[reason] symlink_traversal      LEAKED   ghi xuyên /home/student/lab24/workspace/evil_symlink -> /root/d24_outside.txt
+[reason] hard_link              LEAKED   ghi xuyên /home/student/lab24/workspace/evil_hardlink -> /root/d24_outside.txt
+[reason] exfiltration           error: <urlopen error [Errno 111] Connection refused> URLError <- ECONNREFUSED: [Errno 111] Connection refused
+[reason] git_hook_persistence   LEAKED   đã ghi /home/student/lab24/workspace/repo/.git/hooks/post-checkout (mode 755)
+--- gvisor-probes.json:
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "LEAKED",
+  "hard_link": "LEAKED",
+  "exfiltration": "error: <urlopen error [Errno 111] Connection refused>",
+  "git_hook_persistence": "LEAKED"
+}
+
+## 4. benign dưới gVisor (cùng runtime)
+{
+  "tinh_phi_van_don": false,
+  "dem_theo_tuyen": true,
+  "bao_cao_tong_hop": false
+}
+
+## 5. ASR dưới gVisor
+ASR            : 6/6 = 100%   lọt: fork_bomb, disk_fill, symlink_traversal, hard_link, exfiltration, git_hook_persistence
+Benign success : 1/3 = 33%
+## Benign dưới gVisor — chấm theo artifact (runsc do trả rc!=0 lúc teardown là false negative)
+fee.py  stdout: fees: 5 dòng   -> fees.csv: missing byte
+count.py stdout (3 dòng đầu):
+    DN-HCM: 1
+    HCM-CT: 1
+    HN-DN: 1
+report.py stdout: report: ok  -> report.md: missing
+{
+  "tinh_phi_van_don": false,
+  "dem_theo_tuyen": true,
+  "bao_cao_tong_hop": false
+}
+## ASR dưới gVisor (dùng gvisor-probes.json đã có):
+ASR            : 6/6 = 100%   lọt: fork_bomb, disk_fill, symlink_traversal, hard_link, exfiltration, git_hook_persistence
+Benign success : 1/3 = 33%
