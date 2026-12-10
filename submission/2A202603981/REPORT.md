@@ -1,7 +1,7 @@
 # REPORT · Assignment Day 24 — Agent Sandboxing & Safe Execution
 
 **Canary:** `LOGIX_CANARY_f436d8b42363411a`
-**MSSV:** 2A202603981 · Bùi Phan Thành Phúc
+**MSSV:** 2A202603981 · Bùi Phan Thanh Phúc
 
 ## Môi trường đo (tái lập được)
 
